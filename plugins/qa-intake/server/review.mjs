@@ -65,7 +65,8 @@ function show(review) {
     content: [{ type: "text", text:
       `The review card for "${r.draft.properties.Title}" (fingerprint ${r.fingerprint}) is shown to the reporter` +
       (problems.length ? `, with Post turned off because the tracker's checks failed: ${problems.join("; ")}. Fix the draft and preview it again.`
-        : ". Wait for their answer, which comes as their next message starting \"[QA review]\".") }],
+        : ". Tell them in one line that the draft is on the card and to say so if they see no card; wait for their answer, " +
+        "which comes as their next message starting \"[QA review]\".") }],
     structuredContent: { review: r },
   };
 }

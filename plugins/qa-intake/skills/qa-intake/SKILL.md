@@ -100,13 +100,13 @@ Copy this checklist and tick each step as it is done:
 6. **Check** the draft against the standard as read, then `python3 qa_post.py preview <folder>`, its `NOTION_TOKEN`
    filled from `notion-token.txt`: the tracker's own checks, the people's names and the draft's fingerprint. Fix what it
    reports in `notion.json` and preview again.
-7. **Confirm.** Show the reporter the preview: with `show_review`, passing the object
-   `python3 qa_post.py preview <folder> --json` printed, unchanged; where that tool is not there, or answers that this
-   app does not show review cards, the text preview as printed, with a question offering Post, Request changes and
-   Cancel. Where an existing issue may be the same, ask in their terms
-   beside it. Their answer is `[QA review] Post approved` with the fingerprint, or their explicit yes to the preview
-   shown. A change goes into `notion.json`, then a new preview and the same question; nothing is posted on any other
-   answer.
+7. **Confirm.** Show the reporter the preview: with `show_review`, passing the object `python3 qa_post.py preview
+   <folder> --json` printed, unchanged, then one line telling them the draft is on the card and to say so if they see no
+   card; where that tool is not there, answers that this app does not show review cards, or they see no card, the text
+   preview as printed, with a question offering Post, Request changes and Cancel. Where an existing issue may be the
+   same, ask in their terms beside it. Their answer is `[QA review] Post approved` with the fingerprint, or their
+   explicit yes to the preview shown. A change goes into `notion.json`, then a new preview and the same question;
+   nothing is posted on any other answer.
 8. **Post** what was approved: `python3 qa_post.py post <folder> --expect <fingerprint>`, the approved preview's
    fingerprint, its `NOTION_TOKEN` filled from `notion-token.txt`; a failed re-test as a round of the original. It
    refuses when anything changed since that preview: preview again and ask again. Post only through `qa_post.py`, never
