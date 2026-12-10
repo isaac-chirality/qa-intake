@@ -13,7 +13,8 @@ lets whoever takes it start investigating without redoing this work. Document; n
 - The scripts `frames.py`, `trim.py` and `qa_post.py`: carry each one needed from the plugin's copy (`${CLAUDE_SKILL_DIR}/scripts/`) into this session,
   and check its SHA-256 against that copy before running it.
 - The review card: the `show_review` tool from this plugin's `qa-intake-review` server, there when the Claude desktop
-  app runs the plugin. Where it is not among the tools, step 7 shows the same preview in the chat instead.
+  app runs the plugin. It shows the card only in an app that shows such cards; elsewhere step 7 shows the same preview
+  in the chat.
 - The reporter's Notion personal access token, saved once in `notion-token.txt` in the connected folder. Where there is
   none, give them this block to paste into Terminal on their Mac, the connected folder's path filled in. It is set out
   one step to a line so they can follow what it does; with no `#` comments, which zsh would try to run:
@@ -100,8 +101,9 @@ Copy this checklist and tick each step as it is done:
    filled from `notion-token.txt`: the tracker's own checks, the people's names and the draft's fingerprint. Fix what it
    reports in `notion.json` and preview again.
 7. **Confirm.** Show the reporter the preview: with `show_review`, passing the object
-   `python3 qa_post.py preview <folder> --json` printed, unchanged; without it, the text preview as printed, with a
-   question offering Post, Request changes and Cancel. Where an existing issue may be the same, ask in their terms
+   `python3 qa_post.py preview <folder> --json` printed, unchanged; where that tool is not there, or answers that this
+   app does not show review cards, the text preview as printed, with a question offering Post, Request changes and
+   Cancel. Where an existing issue may be the same, ask in their terms
    beside it. Their answer is `[QA review] Post approved` with the fingerprint, or their explicit yes to the preview
    shown. A change goes into `notion.json`, then a new preview and the same question; nothing is posted on any other
    answer.

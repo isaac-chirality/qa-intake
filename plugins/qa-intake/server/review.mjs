@@ -4,7 +4,8 @@
 //
 // The session passes the object `qa_post.py preview <dir> --json` printed, unchanged. This server takes the draft's
 // fingerprint again, the same way qa_post.py does, and refuses a review whose fingerprint does not match, so the card
-// can only show what was previewed. It posts nothing: the card's buttons send the reporter's answer to the session as
+// can only show what was previewed. It shows the card only where the app declared, when it connected, that it shows MCP
+// App cards (the io.modelcontextprotocol/ui extension); elsewhere it tells the session to show the text preview. It posts nothing: the card's buttons send the reporter's answer to the session as
 // a message carrying the fingerprint, and the session posts with `qa_post.py post <dir> --expect <fingerprint>`.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -15,6 +16,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CARD = "ui://qa-intake/review-card.html";
 const MIME = "text/html;profile=mcp-app";
+let cardsShown = false;                       // whether the connected app declared that it shows MCP App cards
 const VERSION = JSON.parse(readFileSync(join(HERE, "..", ".claude-plugin", "plugin.json"), "utf8")).version;
 
 // The serialisation qa_post.py's canonical() takes the fingerprint over: keys sorted, no spaces, text unescaped.
@@ -46,6 +48,10 @@ const TOOL = {
 
 function show(review) {
   const r = review ?? {};
+  if (!cardsShown) {
+    return fail("This app does not show review cards, so the reporter would see nothing. Show them the text preview " +
+      "(`qa_post.py preview <dir>`, as printed) with a question offering Post, Request changes and Cancel instead.");
+  }
   if (!r.draft?.properties || !Array.isArray(r.evidence) || typeof r.fingerprint !== "string") {
     return fail("`review` is not the output of `qa_post.py preview <dir> --json`: pass that object unchanged.");
   }
@@ -73,6 +79,7 @@ function handle({ id, method, params }) {
   try {
     switch (method) {
       case "initialize":
+        cardsShown = (params?.capabilities?.extensions?.["io.modelcontextprotocol/ui"]?.mimeTypes ?? []).includes(MIME);
         return ok({ protocolVersion: params?.protocolVersion ?? "2025-06-18", capabilities: { tools: {}, resources: {} },
           serverInfo: { name: "qa-intake-review", version: VERSION } });
       case "ping": return ok({});
