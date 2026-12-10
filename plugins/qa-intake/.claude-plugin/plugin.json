@@ -1,6 +1,6 @@
 {
   "name": "qa-intake",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Turns a short, informal report of a problem in the product — a few sentences plus any screenshots or screen recordings — into one confirmed, evidence-backed issue in the team's QA tracker in Notion. Use when someone wants to report a bug, a glitch, a layout or design problem, or a requested improvement; re-test an issue said to be fixed; give feedback on an early build; or asks whether a problem is already being tracked.",
   "author": {
     "name": "ai-tool-development"

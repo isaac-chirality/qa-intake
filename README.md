@@ -26,8 +26,10 @@ you start a new chat.
 ## Use it
 
 Tell Claude what you saw, in your own words, with your screenshots or recordings. It states back what it understood,
-asks only what it needs, shows you the exact issue before anything is posted, and posts only on your yes. Then it gives
-you the link to the posted issue, so you can check it.
+asks only what it needs, and shows you the exact issue before anything is posted: in the Claude desktop app as a card
+with **Post**, **Request changes** and **Cancel**, elsewhere in the chat with the same three choices. It posts only what
+you approved, and if anything changed after you saw it, it shows you again first. Then it gives you the link to the
+posted issue, so you can check it.
 
 ## Report a problem with the tool
 

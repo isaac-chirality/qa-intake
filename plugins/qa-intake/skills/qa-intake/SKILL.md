@@ -12,6 +12,8 @@ lets whoever takes it start investigating without redoing this work. Document; n
 
 - The scripts `frames.py`, `trim.py` and `qa_post.py`: carry each one needed from the plugin's copy (`${CLAUDE_SKILL_DIR}/scripts/`) into this session,
   and check its SHA-256 against that copy before running it.
+- The review card: the `show_review` tool from this plugin's `qa-intake-review` server, there when the Claude desktop
+  app runs the plugin. Where it is not among the tools, step 7 shows the same preview in the chat instead.
 - The reporter's Notion personal access token, saved once in `notion-token.txt` in the connected folder. Where there is
   none, give them this block to paste into Terminal on their Mac, the connected folder's path filled in. It is set out
   one step to a line so they can follow what it does; with no `#` comments, which zsh would try to run:
@@ -92,13 +94,21 @@ Copy this checklist and tick each step as it is done:
    back the same way. Mark each statement as shown, the reporter's, inferred or unverified. Where the evidence is thin,
    ask for one capture the reporter can make; where something cannot be examined here, say so.
 5. **Draft.** Read the team's standard whole (`${CLAUDE_SKILL_DIR}/references/authoring-standard.md`), then draft to it, carrying the account: what was supplied, what
-   was done, what each statement rests on, and what was left.
-6. **Check** the draft against the standard as read; the tracker's own checks run in `qa_post.py` at the post.
-7. **Confirm.** State the exact draft back to the reporter and, where an existing issue may be the same, ask in their
-   terms; post only on their explicit yes.
-8. **Post** the confirmed version: its `notion.json` and evidence in one folder, then `python3 qa_post.py post <folder>`,
-   its `NOTION_TOKEN` filled from `notion-token.txt`; a failed re-test as a round of the original. Post only through
-   `qa_post.py`, never through the Notion connector.
+   was done, what each statement rests on, and what was left. Write the draft straight into one folder: `notion.json`,
+   its evidence under `evidence/`. That folder is what is previewed, approved and posted; nothing else is written out.
+6. **Check** the draft against the standard as read, then `python3 qa_post.py preview <folder>`, its `NOTION_TOKEN`
+   filled from `notion-token.txt`: the tracker's own checks, the people's names and the draft's fingerprint. Fix what it
+   reports in `notion.json` and preview again.
+7. **Confirm.** Show the reporter the preview: with `show_review`, passing the object
+   `python3 qa_post.py preview <folder> --json` printed, unchanged; without it, the text preview as printed, with a
+   question offering Post, Request changes and Cancel. Where an existing issue may be the same, ask in their terms
+   beside it. Their answer is `[QA review] Post approved` with the fingerprint, or their explicit yes to the preview
+   shown. A change goes into `notion.json`, then a new preview and the same question; nothing is posted on any other
+   answer.
+8. **Post** what was approved: `python3 qa_post.py post <folder> --expect <fingerprint>`, the approved preview's
+   fingerprint, its `NOTION_TOKEN` filled from `notion-token.txt`; a failed re-test as a round of the original. It
+   refuses when anything changed since that preview: preview again and ask again. Post only through `qa_post.py`, never
+   through the Notion connector.
 9. **Report** the read-back — `qa_post.py` exits 0 only when every read-back matches — the posted page's link for the
    reporter to check, and what could not be established, and why. Then wait for the reporter.
 
@@ -109,6 +119,7 @@ it was measured at. Keep its environment unless the reporter says otherwise. Say
 
 ## Never
 
-Diagnose, or propose a fix or an expected behaviour the reporter did not give; change the tracker's structure, anyone
-else's issue, or a status beyond the standard; post an issue through the Notion connector. Raise anything with
+Diagnose, or propose a fix or an expected behaviour the reporter did not give; post anything but the preview the
+reporter approved; change the tracker's structure, anyone else's issue, or a status beyond the standard; post an issue
+through the Notion connector. Raise anything with
 consequences instead.

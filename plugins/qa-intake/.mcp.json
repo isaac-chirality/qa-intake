@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "qa-intake-review": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/review.mjs"]
+    }
+  }
+}

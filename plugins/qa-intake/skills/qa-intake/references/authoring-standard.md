@@ -52,7 +52,7 @@ specifically or left out.
 | | when |
 |---|---|
 | **Type** | `Report Bug` for behaviour that is broken; `UI/UX` for layout, design, or a requested improvement |
-| **Priority** | `Urgent (B4 NEXT HARD DEADLINE)`, unless the reporter states otherwise for the issue |
+| **Priority** | `High`, unless the reporter states otherwise for the issue |
 | **Evidence** | a recording for motion, transitions or timing; a screenshot for a static state; recordings side by side, one per flow, when one defect shows in several; none for a requested improvement |
 | **Target** | the surface the finding was made on (`Mobile Web`, `Desktop Web` or `Mobile iOS`), set when the report makes it clear, blank otherwise |
 
@@ -63,11 +63,11 @@ Environment unless the reporter states otherwise. The original post's own sympto
 Reproduce and the moment its evidence shows, read in the new evidence at the resolution the original was measured at,
 before anything else in it. Only the upload differs:
 
-- **Passed:** the original's Status is set to `iOS Done` or `Web Done`, by its Target.
+- **Passed:** the original's Status is set to `Done (Independently Verified)`.
 - **Failed in round N:** the original's Status is set to `QA Issues (N)`, and the round is filed as a sub-item of it
-  (`Parent item 2`), titled `<original title> - QA Issues (N)`, Status `QA Round Record`, carrying the original's Type,
-  Priority, Client (Implementation), Environment and Target, and the round's own Description, Steps to Reproduce and
-  evidence.
+  (`Parent item 2`), titled `<original title> - QA Issues (N)`, Type `QA Round Record`, at the default Status, carrying
+  the original's Priority, Client (Implementation), Environment and Target, and the round's own Description, Steps to
+  Reproduce and evidence.
   The round's link is pushed onto the top of the original's body as `QA Issues (N): <link>`, newest first, above a
   divider.
 - **Failed on evidence another issue's round already holds:** the original's Status is set to `QA Issues (N)` and no
@@ -77,7 +77,7 @@ before anything else in it. Only the upload differs:
 ## An early build
 
 Findings on an early build are grouped by build. Each such build has one parent row, titled `Early QA Build Feedback - Build <n>`,
-Status `Held`, its body the build's What to Test note verbatim. Each finding seen on that build is prepared as an issue and filed as a
+Status `On Hold`, its body the build's What to Test note verbatim. Each finding seen on that build is prepared as an issue and filed as a
 sub-item of the parent (`Parent item 2`) at the default Status. A finding that matches an issue the build's note or the developer's
 guidance lists as known, or as predating the work, is put to the reporter, with the details that bear on it, before it is
 posted.

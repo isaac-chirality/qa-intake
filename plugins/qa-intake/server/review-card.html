@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA review card</title>
+<style>
+:root{color-scheme:light dark;--bg:var(--color-background-primary,light-dark(#fff,#1f1e1d));--ink:var(--color-text-primary,light-dark(#1f1e1d,#f5f4ef));
+--mute:var(--color-text-secondary,light-dark(#6b6a65,#a8a69f));--line:var(--color-border-primary,light-dark(#e5e3dc,#3a3936));
+--accent:var(--color-text-primary,light-dark(#1f1e1d,#f5f4ef));--accent-ink:var(--color-background-primary,light-dark(#fff,#1f1e1d));--bad:light-dark(#b3261e,#f2b8b5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font-sans,ui-sans-serif,-apple-system,"Segoe UI",sans-serif)}
+.c{padding:14px 18px 16px}.top{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:18px;font-weight:600;margin:4px 0 10px;overflow-wrap:anywhere}
+.r{display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.r>span:first-child{flex:0 0 150px;color:var(--mute)}
+.r>span:last-child{overflow-wrap:anywhere}
+.l{display:block;font-size:12px;color:var(--mute);margin:14px 0 4px}p{margin:0 0 8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.mono{font-family:var(--font-mono,ui-monospace,Menlo,monospace);font-size:13px}
+.warn{border:1px solid var(--bad);color:var(--bad);border-radius:6px;padding:6px 10px;margin:10px 0;font-size:13px}
+textarea{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.b{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}
+#msg{font-size:13px;margin:8px 0 0;text-align:right;color:var(--mute)}#msg.bad{color:var(--bad)}
+@media(max-width:480px){.r{flex-direction:column;gap:0}.r>span:first-child{flex:none}}
+</style></head><body>
+<div class="c" id="card"><p id="wait">Loading the draft…</p></div>
+<script>
+{
+let nextId = 1, review = null;
+const pending = new Map(), card = document.getElementById('card');
+const out = (m) => window.parent.postMessage(m, '*');
+const request = (method, params) => new Promise((res, rej) => { const id = nextId++; pending.set(id, { res, rej }); out({ jsonrpc: '2.0', id, method, params }); });
+const notify = (method, params) => out({ jsonrpc: '2.0', method, params });
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const PEOPLE = new Set(['Reported By', 'Person', 'Assigned to']);
+const OWN_ROWS = new Set(['Title', 'Description', 'Steps to Reproduce']);
+
+window.addEventListener('message', (ev) => {
+  const m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+  if (m.id !== undefined && !m.method && pending.has(m.id)) {
+    const p = pending.get(m.id); pending.delete(m.id);
+    return m.error ? p.rej(new Error(m.error.message || 'refused')) : p.res(m.result);
+  }
+  if (m.method === 'ui/notifications/tool-result' && m.params?.structuredContent?.review) render(m.params.structuredContent.review);
+  else if (m.method === 'ui/notifications/host-context-changed') theme(m.params);
+  else if (m.method === 'ping' && m.id !== undefined) out({ jsonrpc: '2.0', id: m.id, result: {} });
+});
+
+function theme(ctx) {
+  for (const [k, v] of Object.entries(ctx?.styles?.variables || {})) if (v) document.documentElement.style.setProperty(k, v);
+  if (ctx?.theme) document.documentElement.style.colorScheme = ctx.theme;
+}
+
+function render(r) {
+  review = r;
+  const d = r.draft, P = d.properties, names = r.names || {}, problems = r.checks?.problems || [];
+  const size = Object.fromEntries((r.evidence || []).map((e) => [e.file, e]));
+  const row = (k, v) => `<div class="r"><span>${esc(k)}</span><span>${esc(v)}</span></div>`;
+  const rows = Object.entries(P).filter(([k, v]) => !OWN_ROWS.has(k) && v !== null && v !== '' && !(Array.isArray(v) && !v.length))
+    .map(([k, v]) => row(k, PEOPLE.has(k) ? v.map((x) => names[x] || x).join(', ') : Array.isArray(v) ? v.join(', ') : v)).join('');
+  const body = (d.body || []).map((b) => {
+    const f = b.video || b.image;
+    if (!f) return `<p>${esc(b.text)}</p>`;
+    const e = size[f] || {};
+    const kind = b.video ? 'Clip' : 'Screenshot', mb = e.missing ? 'missing' : e.bytes ? `${(e.bytes / 1e6).toFixed(1)} MB` : '';
+    return `<div class="r"><span>${kind}${mb ? ` · ${esc(mb)}` : ''}</span><span>${esc(b.caption)}</span></div>`;
+  }).join('');
+  const checks = r.checks?.run ? (problems.length ? '' : 'Tracker checks passed') : `Tracker checks not run: ${esc(r.checks?.not_run_because)}`;
+  card.innerHTML = `<div class="top"><span>Draft for the QA Tracker</span><span>${checks ? checks + ' · ' : ''}fingerprint ${esc(r.fingerprint)}</span></div>
+<h1>${esc(P.Title)}</h1>
+${problems.length ? `<div class="warn">Not ready to post: ${problems.map(esc).join('; ')}</div>` : ''}
+${rows}${'Status' in P ? '' : row('Status', "the tracker's default")}${d.round ? row('Round', `QA Issues (${d.round.n}) of ${d.round.parent}`) : ''}
+<span class="l">Description</span><p>${esc(P.Description)}</p>
+<span class="l">Steps to reproduce</span><p class="mono">${esc(P['Steps to Reproduce'])}</p>
+<span class="l">Body</span>${body || '<p>Nothing</p>'}
+<label class="l" for="n">What should change?</label><textarea id="n" rows="2"></textarea>
+<div class="b"><button id="bc">Cancel</button><button id="br">Request changes</button><button id="bp" class="p"${problems.length ? ' disabled' : ''}>Post to tracker</button></div>
+<p id="msg"></p>`;
+  const note = () => document.getElementById('n').value.trim();
+  document.getElementById('bp').onclick = () => answer(`Post approved · fingerprint ${r.fingerprint}`, 'post');
+  document.getElementById('br').onclick = () => note() ? answer(`Request changes · fingerprint ${r.fingerprint}: ${note()}`, 'the changes')
+    : status('Write what should change first.', true);
+  document.getElementById('bc').onclick = () => answer(`Cancel · fingerprint ${r.fingerprint}`, 'cancel');
+}
+
+function status(text, bad) { const m = document.getElementById('msg'); m.textContent = text; m.className = bad ? 'bad' : ''; }
+function lock(on) { for (const b of card.querySelectorAll('button')) b.disabled = on || (b.id === 'bp' && (review.checks?.problems || []).length > 0); }
+async function answer(text, what) {
+  lock(true);
+  try {
+    await request('ui/message', { role: 'user', content: { type: 'text', text: `[QA review] ${text}` } });
+    status('Sent. Claude carries on in the chat.');
+  } catch (e) {
+    lock(false);
+    status(`This app did not take the answer (${e.message}). Type ${what} in the chat instead.`, true);
+  }
+}
+
+new ResizeObserver(() => notify('ui/notifications/size-changed',
+  { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight })).observe(document.body);
+request('ui/initialize', { appInfo: { name: 'qa-intake-review', version: '1' }, appCapabilities: { availableDisplayModes: ['inline'] }, protocolVersion: '2026-01-26' })
+  .then((r) => { theme(r?.hostContext); notify('ui/notifications/initialized', {}); })
+  .catch((e) => { document.getElementById('wait').textContent = `The card could not connect to the app: ${e.message}. The draft is in the chat.`; });
+}
+</script></body></html>
